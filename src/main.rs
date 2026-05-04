@@ -1,21 +1,6 @@
-mod auth;
-mod bedrock;
-mod db;
-mod routes;
-
-use axum::Router;
+use inference_proxy_server::{AppState, build_router};
 use sqlx::postgres::PgPoolOptions;
 use std::sync::Arc;
-use tower_http::trace::TraceLayer;
-
-pub struct AppState {
-    pub db: Option<sqlx::PgPool>,
-    pub admin_key: String,
-    pub aws_region: String,
-    pub bedrock_bearer_token: String,
-    pub default_model_id: String,
-    pub http_client: reqwest::Client,
-}
 
 #[tokio::main]
 async fn main() {
@@ -58,25 +43,21 @@ async fn main() {
         panic!("ADMIN_API_KEY must be set when DATABASE_URL is configured");
     }
 
+    let bedrock_endpoint = std::env::var("BEDROCK_ENDPOINT").unwrap_or_else(|_| {
+        format!("https://bedrock-runtime.{aws_region}.amazonaws.com")
+    });
+
     let state = Arc::new(AppState {
         db: pool,
         admin_key,
         aws_region,
         bedrock_bearer_token,
+        bedrock_endpoint,
         default_model_id,
         http_client: reqwest::Client::new(),
     });
 
-    let mut app = Router::new()
-        .nest("/v1", routes::inference_routes(state.clone()));
-
-    if state.db.is_some() {
-        app = app.nest("/admin", routes::admin_routes(state.clone()));
-    }
-
-    let app = app
-        .layer(TraceLayer::new_for_http())
-        .with_state(state);
+    let app = build_router(state);
 
     let bind_addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| "0.0.0.0:3000".into());
     let listener = tokio::net::TcpListener::bind(&bind_addr).await.unwrap();

@@ -2,13 +2,11 @@
 /// OpenAI-compatible endpoint using bearer token auth.
 pub async fn chat_completions(
     client: &reqwest::Client,
-    region: &str,
+    endpoint: &str,
     bearer_token: &str,
     body: &serde_json::Value,
 ) -> Result<(reqwest::StatusCode, serde_json::Value), BedrockError> {
-    let url = format!(
-        "https://bedrock-runtime.{region}.amazonaws.com/openai/v1/chat/completions"
-    );
+    let url = format!("{endpoint}/openai/v1/chat/completions");
 
     let resp = client
         .post(&url)

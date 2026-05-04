@@ -56,7 +56,7 @@ async fn chat_completions(
 
     let result = bedrock::chat_completions(
         &state.http_client,
-        &state.aws_region,
+        &state.bedrock_endpoint,
         &state.bedrock_bearer_token,
         &body,
     )
