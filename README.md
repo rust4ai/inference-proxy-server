@@ -4,6 +4,8 @@ A lightweight, secure proxy server that gives your organization controlled acces
 
 Employees get API keys to access inference. Every request is authenticated, logged, and auditable. Admins manage keys and review usage — all through a simple REST API.
 
+Amazon Bedrock is chosen as an inference provider due to their agreement to never share data with model providers and to not use inputs or output to train AI models.  https://aws.amazon.com/bedrock/security-compliance/ 
+
 ## Why
 
 - **Security** — Employees never see your Bedrock credentials. They use scoped, revocable API keys.
